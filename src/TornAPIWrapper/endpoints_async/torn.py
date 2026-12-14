@@ -402,6 +402,18 @@ class Torn:
         """
         return await self.api.request("/torn/properties", build_params(self.get_properties, locals()))
 
+    async def get_rankedwartemplates(self, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get all ranked war modes and rules.
+        API key (Public).
+        Lists every mode and special rule a ranked war can have. The names match the 'mode' and 'rules' values of the 'template' object returned by the faction ranked war selections.
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return await self.api.request("/torn/rankedwartemplates", build_params(self.get_rankedwartemplates, locals()))
+
     async def get_rockpaperscissors(self, timestamp: int = None, comment: str = None) -> dict:
         """
         Get rock paper scissors competition stats.

@@ -281,6 +281,27 @@ class FileDoesNotExist(APIError):
     """
     pass
 
+class CityStatsCronFailed(APIError):
+    """
+    31
+    City stats cron failed.
+    """
+    pass
+
+class AttackingPeriodRequired(APIError):
+    """
+    32
+    Endpoint closed until attacking period.
+    """
+    pass
+
+class NoCompetitionAvailable(APIError):
+    """
+    33
+    No competition available.
+    """
+    pass
+
 class TornAPIErrorHandler:
     """
     Handle Torn API error codes and raise appropriate exceptions.
@@ -317,6 +338,9 @@ class TornAPIErrorHandler:
         28: (InvalidLogId, "Incorrect log ID."),
         29: (InvalidInteractionLogCategory, "Category selection is not available for interaction logs."),
         30: (FileDoesNotExist, "File does not exist."),
+        31: (CityStatsCronFailed, "City stats cron failed."),
+        32: (AttackingPeriodRequired, "Endpoint closed until attacking period."),
+        33: (NoCompetitionAvailable, "No competition available."),
     }
 
     def raise_code(self, error_code: int):

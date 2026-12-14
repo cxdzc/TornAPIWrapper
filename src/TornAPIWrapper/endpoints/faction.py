@@ -28,8 +28,8 @@ from typing import TYPE_CHECKING
 
 from ..params.builders import build_params
 from ..type_hints import SortOptions, FacScopeCatOptions, AttackFiltersOptions, FacContributorsStatOptions, \
-    FacCrimesCatOptions, FacCrimesFiltersOptions, FacNewsCatOptions, ReportCatOptions, FacWarChainsCatOptions, \
-    FacInventoryCatOptions
+    FacCrimesCatOptions, FacCrimesSortByOptions, FacNewsCatOptions, ReportCatOptions, FacWarChainsCatOptions, \
+    FacInventoryCatOptions, DefaultSortByOptions
 
 if TYPE_CHECKING:
     from ..client import TornAPIWrapper
@@ -54,12 +54,12 @@ class Faction:
         """
         return self.api.request("/faction/applications", build_params(self.get_applications, locals()))
 
-    def get_attacks(self, attack_filters: list[AttackFiltersOptions] = None, limit: int = 100, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_attacks(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", limit: int = 100, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your faction's detailed attacks.
-        Requires faction API access permissions.
         API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
@@ -71,12 +71,12 @@ class Faction:
         """
         return self.api.request("/faction/attacks", build_params(self.get_attacks, locals()))
 
-    def get_attacksfull(self, attack_filters: list[AttackFiltersOptions] = None, limit: int = 1000, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_attacksfull(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", limit: int = 1000, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
-        Get your faction's simplified attacks
-        Requires faction API access permissions.
+        Get your faction's simplified attacks.
         API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
@@ -182,7 +182,7 @@ class Faction:
         """
         return self.api.request("/faction/crimeexp", build_params(self.get_crimeexp, locals()))
 
-    def get_crimes(self, crimes_category: FacCrimesCatOptions = "all", crimes_filter: FacCrimesFiltersOptions = None, limit: int = 20, offset: int = 0, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_crimes(self, crimes_category: FacCrimesCatOptions = "all", sortby: FacCrimesSortByOptions = None, limit: int = 20, offset: int = 0, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your faction's organized crimes.
         Requires faction API access permissions.
@@ -194,7 +194,7 @@ class Faction:
          - For categories 'recruiting' & 'expired', the ordering field is 'expired_at'.
          - For category 'planning', the ordering field is 'ready_at'.
         :param crimes_category: Category of organized crimes returned. Category 'available' includes both 'recruiting' & 'planning', and category 'completed' includes both 'successful' & 'failure'.
-        :param crimes_filter: It's possible to set this parameter to specify a field used for the sort, from & to query parameters. If not specified, the field will default to the category sorting as described above.
+        :param sortby: Field used for the sort, from & to query parameters. If not specified, the field will default to the category sorting as described above.
         :param limit: Number of results to return.
         :param offset: Number of rows to skip before returning results.
         :param sort: Sorted by the greatest timestamps.
@@ -229,6 +229,19 @@ class Faction:
         :rtype: dict
         """
         return self.api.request("/faction/dirtybombs", build_params(self.get_dirtybombs, locals()))
+
+    def get_headlines(self, striptags: bool = False, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get your faction's news ticker headlines.
+        API key (Minimal).
+        Returns the headlines currently shown in your faction's news ticker. 'importance' is 'urgent' for headlines marked as urgent
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/faction/headlines", build_params(self.get_headlines, locals()))
 
     def get_hof(self, faction_id: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
@@ -290,6 +303,30 @@ class Faction:
         :rtype: dict
         """
         return self.api.request("/faction/news", build_params(self.get_news, locals()))
+
+    def get_ochistory(self, crime_id: int, striptags: bool = True, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get the history of a specific organized crime.
+        API key (Limited).
+        Only available for organized crimes of your current faction. Entries are ordered from newest to oldest, limited to the latest 500.
+        The 'details' field depends on the 'action':
+        -'Joined', 'Left' & 'Kicked' return 'FactionOcHistoryRoleDetails'.
+        -'RoleChanged' returns 'FactionOcHistoryRoleChangeDetails'.
+        -'Spawned' returns 'FactionOcHistorySpawnDetails'.
+        -'ItemUsed' & 'ItemLost' return 'FactionOcHistoryItem'.
+        -'Jailed' & 'Hospitalized' return 'FactionOcHistoryPunishmentDetails'.
+        -'Injured' returns 'FactionOcHistoryInjuryDetails'.
+        -'Payout' returns 'FactionOcHistoryPayoutDetails'.
+        -'PayoutReceived' returns 'FactionOcHistoryPayoutReceivedDetails'.
+        -'Completed', 'Failed' & 'Expired' return null.
+        :param crime_id: Crime id.
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/faction/ochistory", build_params(self.get_ochistory, locals()))
 
     def get_positions(self, timestamp: int = None, comment: str = None) -> dict:
         """
@@ -388,17 +425,17 @@ class Faction:
         """
         return self.api.request("/faction/reports", build_params(self.get_reports, locals()))
 
-    def get_revives(self, attack_filters: list[AttackFiltersOptions] = None, striptags: bool = True, limit: int = 100, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_revives(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", striptags: bool = True, limit: int = 100, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your faction's detailed revives.
-        Requires faction API access permissions.
-        API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
-        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        API key (Minimal).
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
         :param from_: Timestamp that sets the lower limit for the data returned. Data returned will be after this time.
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
         :param timestamp: Timestamp to bypass cache.
         :param comment: Comment for your tool/service/bot/website to be visible in the logs.
         :return: API response data.
@@ -406,17 +443,17 @@ class Faction:
         """
         return self.api.request("/faction/revives", build_params(self.get_revives, locals()))
 
-    def get_revivesfull(self, attack_filters: list[AttackFiltersOptions] = None, striptags: bool = True, limit: int = 1000, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_revivesfull(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", striptags: bool = True, limit: int = 1000, sort: SortOptions = "DESC", to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your faction's simplified revives.
-        Requires faction API access permissions.
-        API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
-        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        API key (Minimal).
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
         :param from_: Timestamp that sets the lower limit for the data returned. Data returned will be after this time.
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
         :param timestamp: Timestamp to bypass cache.
         :param comment: Comment for your tool/service/bot/website to be visible in the logs.
         :return: API response data.
