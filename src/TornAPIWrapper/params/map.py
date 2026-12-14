@@ -4,7 +4,7 @@ param_name = {"company_name", "faction_name", "user_name"}
 param_stat = {"stat_key", "stat_keys"}
 param_log = {"attack_log_id", "log_id"}
 param_ids = {"category_ids", "honor_ids", "item_ids", "medals_ids", "territory_ids"}
-param_filters = {"attack_filters", "crimes_filter", "property_filters"}
+param_filters = {"attack_filters", "crimes_filter", "forum_filters", "property_filters"}
 param_id = {
     "chain_id",
     "company_id",
@@ -29,16 +29,21 @@ param_id = {
 }
 param_cat = {
     "armory_category",
+    "auction_category",
     "balance_category",
     "bazaar_category",
     "car_category",
     "contributors_category",
     "crimes_category",
+    "display_category",
+    "forum_category",
+    "honors_category",
     "inventory_category",
     "item_category",
     "leaderboard_category",
     "list_category",
     "log_category_id",
+    "medal_category",
     "news_category",
     "race_category",
     "report_category",

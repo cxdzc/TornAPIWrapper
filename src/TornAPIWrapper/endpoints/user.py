@@ -29,7 +29,8 @@ from typing import TYPE_CHECKING
 from ..params.builders import build_params
 from ..type_hints import SortOptions, RaceCatOptions, UserListCatOptions, AttackFiltersOptions, \
     UserPropertiesFiltersOptions, ReportCatOptions, UserPrsnlStatsCatOptions, UserPrsnlStatsStatOptions, \
-    UserTradeCatOptions, UserInventoryCatOptions
+    UserTradeCatOptions, UserInventoryCatOptions, DisplayBazaarCatOptions, \
+    UserAuctionHouseCatOptions, UserMedalsCatOptions, UserHonorCatOptions, DefaultSortByOptions
 
 if TYPE_CHECKING:
     from ..client import TornAPIWrapper
@@ -53,11 +54,12 @@ class User:
         """
         return self.api.request("/user/ammo", build_params(self.get_ammo, locals()))
 
-    def get_attacks(self, attack_filters: list[AttackFiltersOptions] = None, limit: int = 100, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_attacks(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", limit: int = 100, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your detailed attacks.
         API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
@@ -69,12 +71,12 @@ class User:
         """
         return self.api.request("/user/attacks", build_params(self.get_attacks, locals()))
 
-    def get_attacksfull(self, attack_filters: list[AttackFiltersOptions] = None, limit: int = 1000, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_attacksfull(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", limit: int = 1000, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your simplified attacks.
         API key (Limited).
-        Returns up to 1,000 rows.
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
@@ -86,6 +88,23 @@ class User:
         """
         return self.api.request("/user/attacksfull", build_params(self.get_attacksfull, locals()))
 
+    def get_auctionhouse(self, auction_category: UserAuctionHouseCatOptions = "all", limit: int = 20, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get your auction house listings.
+        API key (Limited).
+        Returns your item listings ordered by their end time.
+        :param auction_category: Listings category, defaults to all.
+        :param limit: Number of results to return.
+        :param sort: Sorted by the greatest timestamps.
+        :param from_: Timestamp that sets the lower limit for the data returned. Data returned will be after this time.
+        :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/user/auctionhouse", build_params(self.get_auctionhouse, locals()))
+
     def get_bars(self, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your bars information.
@@ -96,6 +115,24 @@ class User:
         :rtype: dict
         """
         return self.api.request("/user/bars", build_params(self.get_bars, locals()))
+
+    def get_bazaar(self, bazaar_category: DisplayBazaarCatOptions = "All", limit: int = 20, sort: SortOptions = "ASC", offset: int = 0, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get your bazaar.
+        API key (Limited).
+        Item details are included only for the Primary, Secondary, Melee and Defensive categories.
+        The 'All' category returns every item unless a limit is given.
+        Identical items are grouped into one row with their uids listed; limit and offset count individual items.
+        :param bazaar_category: Items category, defaults to All.
+        :param offset: Number of rows to skip before returning results.
+        :param limit: Number of results to return.
+        :param sort: Sort by item name.
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/user/bazaar", build_params(self.get_bazaar, locals()))
 
     def get_basic(self, user_id: int = None, striptags: bool = True, timestamp: int = None, comment: str = None) -> dict:
         """
@@ -193,6 +230,19 @@ class User:
         """
         return self.api.request("/user/crimes", build_params(self.get_crimes, locals()))
 
+    def get_criminalrecord(self, user_id: int = None, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get your criminal record or for a specific player.
+        API key (Public).
+        UserCriminalRecordV1 is returned only for players who have not yet migrated to Crimes 2.0.
+        :param user_id: User id or user discord id.
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/user/criminalrecord", build_params(self.get_criminalrecord, locals()))
+
     def get_discord(self, user_id: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your discord information or for a specific user.
@@ -204,6 +254,25 @@ class User:
         :rtype: dict
         """
         return self.api.request("/user/discord", build_params(self.get_discord, locals()))
+
+    def get_display(self, user_id: int = None, display_category: DisplayBazaarCatOptions = "All", limit: int = 20, sort: SortOptions = "ASC", offset: int = 0, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Get your display case or for a specific player.
+        API key (Public).
+        Item details are included only for the Primary, Secondary, Melee and Defensive categories.
+        The 'All' category returns every item unless a limit is given.
+        Identical items are grouped into one row with their uids listed; limit and offset count individual items.
+        :param user_id: User id or user discord id.
+        :param display_category: Items category, defaults to All.
+        :param offset: Number of rows to skip before returning results.
+        :param limit: Number of results to return.
+        :param sort: Sort by item name.
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/user/display", build_params(self.get_display, locals()))
 
     def get_education(self, timestamp: int = None, comment: str = None) -> dict:
         """
@@ -360,7 +429,7 @@ class User:
         :return: API response data.
         :rtype: dict
         """
-        return self.api.request("/user/halloween", build_params(self.get_gym, locals()))
+        return self.api.request("/user/halloween", build_params(self.get_halloween, locals()))
 
     def get_hof(self, user_id: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
@@ -376,10 +445,14 @@ class User:
         """
         return self.api.request("/user/hof", build_params(self.get_hof, locals()))
 
-    def get_honors(self, timestamp: int = None, comment: str = None) -> dict:
+    def get_honors(self, honors_category: UserHonorCatOptions = "all", timestamp: int = None, comment: str = None) -> dict:
         """
-        Get your achieved honors.
-        API key (Public).
+        Get your honors.
+        API key (Minimal).
+        By default (category 'all'), only your achieved honors are returned as 'UserHonorsResponse'.
+        When a specific category is requested, all honors of that category are returned as 'UserHonorsDetailedResponse', including the ones you have not achieved yet.
+        The 'latest' category returns your 36 most recently achieved honors.
+        :param honors_category: Honors category, defaults to all.
         :param timestamp: Timestamp to bypass cache.
         :param comment: Comment for your tool/service/bot/website to be visible in the logs.
         :return: API response data.
@@ -506,12 +579,18 @@ class User:
         """
         return self.api.request("/user/log", build_params(self.get_log, locals()))
 
-    def get_medals(self, user_id: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_medals(self, user_id: int = None, medal_category: UserMedalsCatOptions = None, timestamp: int = None, comment: str = None) -> dict:
         """
-        Get all your achieved medals or for a specific player.
+        Get your medals or for a specific player.
         API key (Public).
-        Specific User -  Returns only highest medal in each category (just like profiles on site).
+        General:
+        - By default (category 'all'), only your achieved medals are returned as 'UserMedalsResponse'.
+        - When a specific category is requested, all medals of that category are returned as 'UserMedalsDetailedResponse', including the ones you have not achieved yet, with your progress towards them. This requires a minimal access key.
+        - The 'latest' category returns your 30 most recently achieved medals.
+        Specific User:
+         - Returns only highest medal in each category (just like profiles on site).
         :param user_id: User id or user discord id.
+        :param medal_category: Medals category, defaults to all.
         :param timestamp: Timestamp to bypass cache.
         :param comment: Comment for your tool/service/bot/website to be visible in the logs.
         :return: API response data.
@@ -767,16 +846,17 @@ class User:
         """
         return self.api.request("/user/reports", build_params(self.get_reports, locals()))
 
-    def get_revives(self, attack_filters: list[AttackFiltersOptions] = None, striptags: bool = True, limit: int = 20, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_revives(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", striptags: bool = True, limit: int = 20, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your detailed revives.
-        API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
-        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        API key (Minimal).
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
         :param from_: Timestamp that sets the lower limit for the data returned. Data returned will be after this time.
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
         :param timestamp: Timestamp to bypass cache.
         :param comment: Comment for your tool/service/bot/website to be visible in the logs.
         :return: API response data.
@@ -784,16 +864,17 @@ class User:
         """
         return self.api.request("/user/revives", build_params(self.get_revives, locals()))
 
-    def get_revivesfull(self, attack_filters: list[AttackFiltersOptions] = None, striptags: bool = True, limit: int = 20, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
+    def get_revivesfull(self, attack_filters: list[AttackFiltersOptions] = None, sortby: DefaultSortByOptions = "timestamp", striptags: bool = True, limit: int = 20, sort: SortOptions = None, to: int = None, from_: int = None, timestamp: int = None, comment: str = None) -> dict:
         """
         Get your simplified revives.
-        API key (Limited).
-        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. It's also possible to combine this with 'idFilter'. This filter allows using from/to to filter by ids instead of timestamps.
-        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        API key (Minimal).
+        :param attack_filters: It's possible to use this query parameter to only get incoming or outgoing attacks / revives. If not specified, this selection will return both incoming and outgoing attacks / revives. 'idFilter' is deprecated: it's replaced with the 'sortby=id' query parameter and will be removed on 1st of July 2027.
+        :param sortby: Field used for the sort, from & to query parameters. With id, from & to are ids instead of timestamps.
         :param limit: Number of results to return.
         :param sort: Sorted by the greatest timestamps.
         :param to: Timestamp that sets the upper limit for the data returned. Data returned will be up to and including this time.
         :param from_: Timestamp that sets the lower limit for the data returned. Data returned will be after this time.
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
         :param timestamp: Timestamp to bypass cache.
         :param comment: Comment for your tool/service/bot/website to be visible in the logs.
         :return: API response data.

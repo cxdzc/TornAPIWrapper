@@ -27,7 +27,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from ..params.builders import build_params
-from ..type_hints import SortOptions
+from ..type_hints import SortOptions, ForumSearchFilterOptions
 
 if TYPE_CHECKING:
     from ..client import TornAPIWrapper
@@ -69,6 +69,37 @@ class Forum:
         :rtype: dict
         """
         return self.api.request("/forum/posts", build_params(self.get_posts, locals()))
+
+    def get_search(self, name: str = None, target: int = None, forum_filters: ForumSearchFilterOptions = "all", forum_category: int = None, striptags: bool = True, cursor: str = None, timestamp: int = None, comment: str = None) -> dict:
+        """
+        Search forum posts.
+        API key (Public).
+        Requires public access key.
+        Searches the publicly available forum categories the same way the forum search does and returns 20 posts per page, newest first.
+        Use the 'prev' and 'next' links in '_metadata' to move between pages; 'total' is counted on the first page and carried over by these links.
+        This selection is standalone and cannot be used together with other selections.
+        Limited to 20 searches per minute per player; error 5 is returned once the limit is reached.
+        The 'name' parameter is the search text. It supports the forum search syntax: '+word' (required), '-word' (excluded) and quoted phrases.
+        The 'target' parameter limits the search to posts of one player ID.
+        The 'cat' parameter limits the search to one forum category ID.
+        Examples:
+        - name=test - posts containing 'test'.
+        - name=test&target=1 - posts by player 1 containing 'test'.
+        - name=test&target=1&filters=titles - threads by player 1 with 'test' in the title.
+        - name=+test -bug - posts containing 'test' but not 'bug'.
+        - name="test server" - posts containing the exact phrase 'test server'.
+        :param name: Name to search for.
+        :param target: Limits the search to posts of one player ID.
+        :param forum_filters: Which posts to search. Default is 'all'.
+        :param forum_category: Limits the search to one forum category ID.
+        :param striptags: Determines if fields include HTML or not ('Hospitalized by user' vs 'Hospitalized by user').
+        :param cursor: Opaque cursor from the pagination links.
+        :param timestamp: Timestamp to bypass cache.
+        :param comment: Comment for your tool/service/bot/website to be visible in the logs.
+        :return: API response data.
+        :rtype: dict
+        """
+        return self.api.request("/forum/search", build_params(self.get_search, locals()))
 
     def get_thread(self, thread_id: int, timestamp: int = None, comment: str = None) -> dict:
         """

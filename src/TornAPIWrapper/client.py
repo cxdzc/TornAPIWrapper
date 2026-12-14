@@ -48,7 +48,7 @@ class TornAPIWrapper:
         self.api_key = api_key
         self.request_timeout = request_timeout
         self.session = requests.Session()
-        self.session.headers.update({"Authorization": f"ApiKey {self.api_key}", "User-Agent": f"TornAPIWrapper/{__version__}", "Accept": "application/json"})
+        self.session.headers.update({"Authorization": f"ApiKey {self.api_key}", "User-Agent": f"TornAPIWrapper/{__version__}", "Accept": "application/json", "X-Http-Status-Codes": "true"})
 
         self.user: User = User(self)
         self.faction: Faction = Faction(self)
@@ -68,12 +68,13 @@ class TornAPIWrapper:
         :return: API response data.
         :rtype: dict | str
         """
-        api_request = self.session.get(url=f"{self.BASE_URL}{endpoint}", params=params, timeout=self.request_timeout)
-        api_request.raise_for_status()
+        try:
+            api_request = self.session.get(url=f"{self.BASE_URL}{endpoint}", params=params, timeout=self.request_timeout)
+            api_request.raise_for_status()
+        except requests.exceptions.HTTPError as http_error:
+            error_code = http_error.response.json().get("error").get("code")
+            self.api_error_handler.raise_code(error_code)
         if api_request.headers.get("Content-Type", None) == "text/csv":
             return api_request.text
         api_request_json = api_request.json()
-        api_request_error = api_request_json.get("error")
-        if api_request_error:
-            self.api_error_handler.raise_code(api_request_error["code"])
         return api_request_json

@@ -54,7 +54,7 @@ class TornAPIWrapperAsync:
             session_timeout = aiohttp.ClientTimeout(sock_connect=float(request_timeout[0]), sock_read=float(request_timeout[1]))
 
         self.session = aiohttp.ClientSession(timeout=session_timeout)
-        self.session.headers.update({"Authorization": f"ApiKey {self.api_key}", "User-Agent": f"TornAPIWrapper/{__version__}", "Accept": "application/json", "Accept-Encoding": "gzip, deflate"})
+        self.session.headers.update({"Authorization": f"ApiKey {self.api_key}", "User-Agent": f"TornAPIWrapper/{__version__}", "Accept": "application/json", "Accept-Encoding": "gzip, deflate", "X-Http-Status-Codes": "true"})
 
         self.user: User = User(self)
         self.faction: Faction = Faction(self)
@@ -75,14 +75,13 @@ class TornAPIWrapperAsync:
         :rtype: dict | str
         """
         async with self.session.get(url=f"{self.BASE_URL}{endpoint}", params=params) as api_request:
-            api_request.raise_for_status()
+            if api_request.status >= 400:
+                error_code = (await api_request.json())["error"]["code"]
+                self.api_error_handler.raise_code(error_code)
+
             if api_request.headers.get("Content-Type", None) == "text/csv":
                 return await api_request.text()
-            api_request_json = await api_request.json()
-        api_request_error = api_request_json.get("error")
-        if api_request_error:
-            self.api_error_handler.raise_code(api_request_error["code"])
-        return api_request_json
+            return await api_request.json()
 
     async def close(self) -> None:
         if self.session and not self.session.closed:
